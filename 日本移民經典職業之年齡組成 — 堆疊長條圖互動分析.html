@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<!-- saved from url=(0098)file:///C:/Users/FARDORA/OneDrive/%E6%A1%8C%E9%9D%A2/4-2/selected_occupations_age_composition.html -->
+<html lang="zh-Hant"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日本移民經典職業之年齡組成 — 堆疊長條圖互動分析</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-alt: #faf8f4;
+      --border: #e2ddd3;
+      --border-strong: #c7bfb0;
+      --text: #1f2421;
+      --text-muted: #5d6460;
+      --accent: #1d4e5f;
+      --accent-soft: #e6f0f3;
+      --success: #2a6f4e;
+      --success-bg: #eaf5ef;
+      --warn-bg: #fff6e6;
+      --warn-border: #e3be78;
+      --warn-text: #7c520a;
+      --shadow: 0 2px 10px rgba(31, 36, 33, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.58rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    header.hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .upload-card {
+      position: relative;
+      background: var(--surface);
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      transition: border-color 0.2s, background-color 0.2s;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .upload-card:hover,
+    .upload-card.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .upload-card.loaded {
+      border-style: solid;
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .upload-card input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #ece8df;
+      color: var(--text-muted);
+    }
+
+    .upload-card.loaded .badge {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .upload-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .upload-meta {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      min-height: 1.3em;
+    }
+
+    .upload-card.loaded .upload-meta {
+      color: var(--success);
+    }
+
+    .progress-wrap {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-wrap.active { display: block; }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .progress-bar-bg {
+      height: 10px;
+      background: #e6e2d8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #2b7a78);
+      transition: width 0.12s ease-out;
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel.active { display: block; }
+
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px 18px;
+      align-items: end;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .control-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .control-group select,
+    .control-group input[type="number"],
+    .search-input {
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .checkbox-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .preset-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .picker-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      flex: 1 1 260px;
+      min-width: 220px;
+    }
+
+    .selected-count-pill {
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .occ-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .occ-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .occ-item:hover {
+      border-color: var(--accent);
+    }
+
+    .occ-item.checked {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .occ-item input {
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .occ-item-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .occ-item-name {
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .occ-item-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .warn-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .warn-box.active { display: block; }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .chart-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chart-card-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .chart-card-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    svg.stacked-chart {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: inherit;
+    }
+
+    .bar-seg {
+      transition: opacity 0.12s;
+      cursor: pointer;
+    }
+
+    .bar-seg:hover {
+      opacity: 0.84;
+    }
+
+    .subcards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(520px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .subcards-grid { grid-template-columns: 1fr; }
+    }
+
+    .sub-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .sub-card h3 {
+      margin: 0 0 4px;
+      font-size: 1.02rem;
+      color: var(--accent);
+    }
+
+    .sub-card-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    table.data-table th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    table.data-table td.num,
+    table.data-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      box-shadow: var(--shadow);
+    }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      background: rgba(24, 29, 27, 0.94);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      max-width: 360px;
+      display: none;
+    }
+
+    .tooltip strong { color: #ffd166; }
+
+    .error-banner {
+      display: none;
+      background: #fdf0ed;
+      border: 1px solid #e0a399;
+      color: #8f2818;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .error-banner.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <h1>日本移民代表性職業之年齡組成 — 堆疊長條圖</h1>
+      <p>請點選下方兩個上傳欄位，分別上傳 <strong>主資料檔</strong>（如 <code>wra_拘留營名冊.csv</code>）與 <strong>職業代碼對照表</strong>（<code>cl_251.csv</code>）。載入後可挑選兩個以上職業（預設已帶入課本常見日本移民代表職業），以堆疊長條圖比較各職業的年齡結構。</p>
+    </header>
+
+    <div id="errorBanner" class="error-banner"></div>
+
+    <section class="upload-grid">
+      <div class="upload-card loaded" id="mainDropZone">
+        <input type="file" id="mainFileInput" accept=".csv,text/csv">
+        <div class="upload-title">
+          <span>1. 上傳主資料檔（拘留營名冊）</span>
+          <span class="badge" id="mainBadge">已載入</span>
+        </div>
+        <div class="upload-desc">點擊此欄位或拖曳 <code>wra_拘留營名冊.csv</code>（需含出生年、職業代碼等欄位）</div>
+        <div class="upload-meta" id="mainMeta">wra_拘留營名冊.csv（62.95 MB，109,212 筆資料）</div>
+      </div>
+
+      <div class="upload-card loaded" id="cbDropZone">
+        <input type="file" id="cbFileInput" accept=".csv,text/csv">
+        <div class="upload-title">
+          <span>2. 上傳職業代碼對照表（Codebook）</span>
+          <span class="badge" id="cbBadge">已載入</span>
+        </div>
+        <div class="upload-desc">點擊此欄位或拖曳 <code>cl_251.csv</code>（需含 <code>Code</code>、<code>Meaning</code> 欄位）</div>
+        <div class="upload-meta" id="cbMeta">cl_251.csv（32.8 KB，641 組代碼）</div>
+      </div>
+    </section>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-label">
+        <span id="progressText">正在解析職業代碼對照表...</span>
+        <span id="progressPct">100%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBarFill" style="width: 100%;"></div>
+      </div>
+    </div>
+
+    <section class="panel active" id="pickerPanel">
+      <h2 class="panel-title">步驟 A：挑選要比較年齡組成的職業（至少勾選 2 項）</h2>
+
+      <div class="preset-row">
+        <span class="preset-label">課本常見組合快速帶入：</span>
+        <button type="button" class="preset-btn active" data-preset="classic">課本經典綜合（自耕農 / 農場工人 / 園丁 / 零售經理 / 旅宿經理 / 家務）</button>
+        <button type="button" class="preset-btn" data-preset="agri">農業體系對比（菜農 / 果農 / 農場工人 / 領班 / 園丁）</button>
+        <button type="button" class="preset-btn" data-preset="commerce">商業服務與世代差異（旅宿經理 / 廚師 / 零售經理 / 店員 / 文書）</button>
+        <button type="button" class="preset-btn" data-preset="sea_land">農漁與勞動（菜農 / 漁民 / 園丁 / 司機 / 家務）</button>
+        <button type="button" class="preset-btn" data-preset="clear">全部取消</button>
+      </div>
+
+      <div class="picker-toolbar">
+        <input type="text" id="occSearchInput" class="search-input" placeholder="搜尋職業英文名稱、中文註解或代碼（例如 Farmer、Retail、Fishermen、309）…">
+        <span class="selected-count-pill" id="selectedCountPill">已選 6 項職業</span>
+      </div>
+
+      <div class="occ-list" id="occList"><label class="occ-item checked">
+            <input type="checkbox" checked="">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Farm Hands, Vegetable （蔬菜農場工人）</span>
+              <span class="occ-item-meta">代碼 319 ｜ 5,371 人</span>
+            </div>
+          </label><label class="occ-item checked">
+            <input type="checkbox" checked="">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Truck Farmers （蔬果自耕農／菜農）</span>
+              <span class="occ-item-meta">代碼 309 ｜ 4,261 人</span>
+            </div>
+          </label><label class="occ-item checked">
+            <input type="checkbox" checked="">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Retail Managers （零售店經理）</span>
+              <span class="occ-item-meta">代碼 072 ｜ 3,219 人</span>
+            </div>
+          </label><label class="occ-item checked">
+            <input type="checkbox" checked="">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Gardeners and Grounds Keepers, Parks, Cemetaries, Etc. （園丁與場地管理員）</span>
+              <span class="occ-item-meta">代碼 340 ｜ 2,332 人</span>
+            </div>
+          </label><label class="occ-item checked">
+            <input type="checkbox" checked="">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Maids, General （家務女傭）</span>
+              <span class="occ-item-meta">代碼 206 ｜ 2,146 人</span>
+            </div>
+          </label><label class="occ-item checked">
+            <input type="checkbox" checked="">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Hotel and Restaurant Managers （旅館與餐廳經理）</span>
+              <span class="occ-item-meta">代碼 071 ｜ 1,415 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Farm Hands, Fruit （水果農場工人）</span>
+              <span class="occ-item-meta">代碼 315 ｜ 4,358 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Sales Clerks （零售店員）</span>
+              <span class="occ-item-meta">代碼 170 ｜ 4,227 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Farm Managers and Foremen （農場經理與領班）</span>
+              <span class="occ-item-meta">代碼 337 ｜ 2,027 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">[未收錄代碼: 6-4 (原值 4-Jun)] </span>
+              <span class="occ-item-meta">代碼 6-4 ｜ 1,735 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Fruit Farmers （果農）</span>
+              <span class="occ-item-meta">代碼 305 ｜ 1,641 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Clerical and Kindred Occupations （一般文書與相關職業）</span>
+              <span class="occ-item-meta">代碼 1-4 ｜ 1,381 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiskilled Chauffeurs and Drivers, Bus, Taxi, Truck, and Tractor （巴士／計程車／卡車司機）</span>
+              <span class="occ-item-meta">代碼 736 ｜ 1,266 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Cooks, Except Private Family （營業用廚師）</span>
+              <span class="occ-item-meta">代碼 226 ｜ 1,148 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Nursery Operators and Flower Growers （苗圃與花卉種植業者）</span>
+              <span class="occ-item-meta">代碼 338 ｜ 900 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Farm Hands, General Farms （一般農場工人）</span>
+              <span class="occ-item-meta">代碼 316 ｜ 869 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Nursery and Landscaping Laborers （苗圃與景觀工人）</span>
+              <span class="occ-item-meta">代碼 339 ｜ 864 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Fruit and Vegetable Graders and Packers （蔬果分級與包裝工）</span>
+              <span class="occ-item-meta">代碼 330 ｜ 836 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Unskilled Occupations in Canning and Preserving of Foods （食品罐頭加工非技術工）</span>
+              <span class="occ-item-meta">代碼 804 ｜ 818 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Bookkeepers and Cashiers, Except Bank Cashiers （簿記與出納員）</span>
+              <span class="occ-item-meta">代碼 101 ｜ 800 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiskilled Occupations in Laundering, Cleaning, Dyeing, and Pressing Apparel and Other Articles </span>
+              <span class="occ-item-meta">代碼 757 ｜ 750 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Waiters and Waitresses, Except Private Family </span>
+              <span class="occ-item-meta">代碼 227 ｜ 731 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Barbers, Beauticians, and Manicurists </span>
+              <span class="occ-item-meta">代碼 232 ｜ 720 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Wholesale Managers </span>
+              <span class="occ-item-meta">代碼 73 ｜ 663 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Managers and Officials, N.E.C. </span>
+              <span class="occ-item-meta">代碼 098 ｜ 648 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Skilled Dressmakers and Seamstresses </span>
+              <span class="occ-item-meta">代碼 425 ｜ 577 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Fishermen and Oystermen （漁民／採牡蠣工）</span>
+              <span class="occ-item-meta">代碼 387 ｜ 510 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Cooks, Domestic </span>
+              <span class="occ-item-meta">代碼 205 ｜ 497 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Clerks, General Office </span>
+              <span class="occ-item-meta">代碼 105 ｜ 490 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Day Workers </span>
+              <span class="occ-item-meta">代碼 201 ｜ 465 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Stenographer and Typists </span>
+              <span class="occ-item-meta">代碼 137 ｜ 460 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Managerial and Official Occupations </span>
+              <span class="occ-item-meta">代碼 0-7 ｜ 442 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Salespersons </span>
+              <span class="occ-item-meta">代碼 175 ｜ 430 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Housemen and Yardmen </span>
+              <span class="occ-item-meta">代碼 204 ｜ 426 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Secretaries </span>
+              <span class="occ-item-meta">代碼 133 ｜ 389 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Skilled Occupations in Laundering, Cleaning, Dyeing, and Pressing Apparel and Other Articles </span>
+              <span class="occ-item-meta">代碼 557 ｜ 380 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Kitchen Workers in Hotels, Restaurants, Railroads, Steamships, Etc., N.E.C. </span>
+              <span class="occ-item-meta">代碼 229 ｜ 375 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Teachers and Instructors, N.E.C. </span>
+              <span class="occ-item-meta">代碼 32 ｜ 374 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Skilled Mechanics and Repairmen, Motor Vehicle </span>
+              <span class="occ-item-meta">代碼 581 ｜ 350 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Janitors and Sextons </span>
+              <span class="occ-item-meta">代碼 284 ｜ 337 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Salesmen and Sales Agents, Except to Consumers </span>
+              <span class="occ-item-meta">代碼 185 ｜ 294 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Boarding-House and Lodging-House Keepers </span>
+              <span class="occ-item-meta">代碼 223 ｜ 279 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Maids and Housemen, Hotels, Restaurants, Etc. </span>
+              <span class="occ-item-meta">代碼 224 ｜ 279 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Professional Occupations </span>
+              <span class="occ-item-meta">代碼 0-1 ｜ 272 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Housekeepers, Private Family </span>
+              <span class="occ-item-meta">代碼 203 ｜ 260 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Farm Hands, Crop Specialty </span>
+              <span class="occ-item-meta">代碼 313 ｜ 218 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiskilled Occupations in Canning and Preserving of Foods </span>
+              <span class="occ-item-meta">代碼 604 ｜ 207 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Crop Specialty Farmers </span>
+              <span class="occ-item-meta">代碼 303 ｜ 203 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Unskilled Construction Occupations, N.E.C. </span>
+              <span class="occ-item-meta">代碼 932 ｜ 200 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">General Farmers </span>
+              <span class="occ-item-meta">代碼 306 ｜ 195 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Clerks, General </span>
+              <span class="occ-item-meta">代碼 104 ｜ 190 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiskilled Sawmill Occupations, N.E.C. </span>
+              <span class="occ-item-meta">代碼 631 ｜ 181 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiskilled Occupations in Fabrication of Textile Products, N.E.C. </span>
+              <span class="occ-item-meta">代碼 627 ｜ 181 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Nursemaids </span>
+              <span class="occ-item-meta">代碼 207 ｜ 177 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Clergymen </span>
+              <span class="occ-item-meta">代碼 008 ｜ 173 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Skilled Carpenters </span>
+              <span class="occ-item-meta">代碼 525 ｜ 165 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">[未收錄代碼: 4-2 (原值 2-Apr)] </span>
+              <span class="occ-item-meta">代碼 4-2 ｜ 162 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Salesmen, to Consumers </span>
+              <span class="occ-item-meta">代碼 180 ｜ 158 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiskilled Dressmakers and Seamstresses </span>
+              <span class="occ-item-meta">代碼 625 ｜ 154 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Authors, Editors, and Reporters </span>
+              <span class="occ-item-meta">代碼 6 ｜ 138 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiprofessional Occupations </span>
+              <span class="occ-item-meta">代碼 0-6 ｜ 136 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Poultry Farmers </span>
+              <span class="occ-item-meta">代碼 308 ｜ 136 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">[未收錄代碼: 4-6 (原值 6-Apr)] </span>
+              <span class="occ-item-meta">代碼 4-6 ｜ 134 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Pharmacists </span>
+              <span class="occ-item-meta">代碼 25 ｜ 131 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Trained Nurses </span>
+              <span class="occ-item-meta">代碼 33 ｜ 129 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Skilled Tailors and Tailoresses </span>
+              <span class="occ-item-meta">代碼 426 ｜ 125 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Shipping and Receiving Clerks </span>
+              <span class="occ-item-meta">代碼 134 ｜ 125 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Miscellaneous Servants, Private Family </span>
+              <span class="occ-item-meta">代碼 209 ｜ 125 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Porters, N.E.C. </span>
+              <span class="occ-item-meta">代碼 286 ｜ 121 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Musicians and Teachers of Music </span>
+              <span class="occ-item-meta">代碼 024 ｜ 120 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Personal Service Occupations </span>
+              <span class="occ-item-meta">代碼 2-5 ｜ 119 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiskilled Routemen </span>
+              <span class="occ-item-meta">代碼 735 ｜ 116 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Skilled Compositers and Typesetters </span>
+              <span class="occ-item-meta">代碼 444 ｜ 115 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiskilled Occupations in Manufacture of Miscellaneous Finished Lumber Products, N.E.C. </span>
+              <span class="occ-item-meta">代碼 639 ｜ 112 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Midwives and Practical Nurses </span>
+              <span class="occ-item-meta">代碼 238 ｜ 111 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiskilled Attendants, Filing Stations and Parking Lots </span>
+              <span class="occ-item-meta">代碼 760 ｜ 109 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Unskilled Occupations in Laundering, Cleaning, Dyeing, and Pressing Apparel and Other Articles </span>
+              <span class="occ-item-meta">代碼 957 ｜ 108 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Buyers and Department Heads, Stores </span>
+              <span class="occ-item-meta">代碼 074 ｜ 108 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Skilled Shoemakers and Shoe Repairmen, Not Factory </span>
+              <span class="occ-item-meta">代碼 460 ｜ 106 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Farm Hands, Poultry </span>
+              <span class="occ-item-meta">代碼 318 ｜ 105 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Dentists </span>
+              <span class="occ-item-meta">代碼 013 ｜ 104 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Accountants and Auditors </span>
+              <span class="occ-item-meta">代碼 1 ｜ 98 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Salesmen, Insurance </span>
+              <span class="occ-item-meta">代碼 157 ｜ 96 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Stock Clerks </span>
+              <span class="occ-item-meta">代碼 138 ｜ 95 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Decorators and Window Dressers </span>
+              <span class="occ-item-meta">代碼 043 ｜ 92 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiskilled Mechanics and Repairmen, Motor Vehicle </span>
+              <span class="occ-item-meta">代碼 781 ｜ 90 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Skilled Mechanics and Repairmen, N.E.C. </span>
+              <span class="occ-item-meta">代碼 583 ｜ 90 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Laboratory Technicians and Assistants </span>
+              <span class="occ-item-meta">代碼 050 ｜ 89 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Physicians and Surgeons </span>
+              <span class="occ-item-meta">代碼 026 ｜ 86 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Purchasing Agents and Buyers, N.E.C. </span>
+              <span class="occ-item-meta">代碼 91 ｜ 83 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Hotel Clerks, N.E.C. </span>
+              <span class="occ-item-meta">代碼 107 ｜ 81 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiskilled Warehousing, Storekeeping, Handling, Loading, Unloading, and Related Occupations, N.E.C. </span>
+              <span class="occ-item-meta">代碼 788 ｜ 81 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Laundresses, Private Family </span>
+              <span class="occ-item-meta">代碼 202 ｜ 80 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiprofessional Occupations, N.E.C. </span>
+              <span class="occ-item-meta">代碼 68 ｜ 76 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Salesmen, Brokerage and Commission Firms, N.E.C. </span>
+              <span class="occ-item-meta">代碼 152 ｜ 75 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Social and Welfare Workers </span>
+              <span class="occ-item-meta">代碼 27 ｜ 74 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Newsboys </span>
+              <span class="occ-item-meta">代碼 158 ｜ 74 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Photographers </span>
+              <span class="occ-item-meta">代碼 56 ｜ 74 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">General Industry Clerks </span>
+              <span class="occ-item-meta">代碼 118 ｜ 72 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Skilled Foremen, Manufacturing </span>
+              <span class="occ-item-meta">代碼 591 ｜ 71 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Skilled Chauffeurs and Drivers, Bus, Taxi, Truck, and Tractor </span>
+              <span class="occ-item-meta">代碼 536 ｜ 70 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Bartenders </span>
+              <span class="occ-item-meta">代碼 221 ｜ 70 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Irrigation Occupations </span>
+              <span class="occ-item-meta">代碼 332 ｜ 67 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Attendants, Recreation and Amusement, N.E.C. </span>
+              <span class="occ-item-meta">代碼 240 ｜ 65 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Skilled Foremen, Construction </span>
+              <span class="occ-item-meta">代碼 594 ｜ 62 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Teachers, Primary School and Kindergarten </span>
+              <span class="occ-item-meta">代碼 030 ｜ 62 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Skilled Jewelers, Watchmakers, Goldsmiths, and Silversmiths </span>
+              <span class="occ-item-meta">代碼 471 ｜ 61 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Teachers (Secondary School) and Principals </span>
+              <span class="occ-item-meta">代碼 031 ｜ 58 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Skilled Foremen, Servces, Amusements </span>
+              <span class="occ-item-meta">代碼 597 ｜ 57 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Attendants, Hospitals and Other Institutions, N.E.C. </span>
+              <span class="occ-item-meta">代碼 242 ｜ 55 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Unskilled Nonprocess Occupations in Manufacturing, N.E.C. </span>
+              <span class="occ-item-meta">代碼 963 ｜ 55 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Technical Agricultural Occupations, N.E.C. </span>
+              <span class="occ-item-meta">代碼 348 ｜ 52 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Professional Occupations, N.E.C. </span>
+              <span class="occ-item-meta">代碼 039 ｜ 49 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Hucksters and Peddlers </span>
+              <span class="occ-item-meta">代碼 161 ｜ 47 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Sales Clerks, Dry Cleaning and Laundry </span>
+              <span class="occ-item-meta">代碼 196 ｜ 45 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Agricultural, Horticultural, and Kindred Occupations </span>
+              <span class="occ-item-meta">代碼 3-1 ｜ 45 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiskilled Inspectors, Scalers, and Graders, Logs and Lumber </span>
+              <span class="occ-item-meta">代碼 629 ｜ 44 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Artists, Sculptors, and Teachers of Art </span>
+              <span class="occ-item-meta">代碼 4 ｜ 44 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Commercial Artists </span>
+              <span class="occ-item-meta">代碼 44 ｜ 43 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Skilled Bakers </span>
+              <span class="occ-item-meta">代碼 401 ｜ 43 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Skilled Meatcutters, Except Slaughtering and Packing Houses </span>
+              <span class="occ-item-meta">代碼 558 ｜ 43 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">File Clerks </span>
+              <span class="occ-item-meta">代碼 117 ｜ 42 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiskilled Firemen, Other than Process Firemen </span>
+              <span class="occ-item-meta">代碼 770 ｜ 42 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiskilled Packing, Filling, Labeling, Marking, Bottling, and Related Occupations, N.E.C. </span>
+              <span class="occ-item-meta">代碼 768 ｜ 41 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Physicians' and Dentists' Assistants and Attendants </span>
+              <span class="occ-item-meta">代碼 132 ｜ 40 人</span>
+            </div>
+          </label><label class="occ-item">
+            <input type="checkbox">
+            <div class="occ-item-text">
+              <span class="occ-item-name">Semiskilled Occupations in Production of Miscellaneous Food Products </span>
+              <span class="occ-item-meta">代碼 610 ｜ 40 人</span>
+            </div>
+          </label></div>
+      <div class="warn-box" id="minWarnBox">請至少勾選 2 項職業以繪製年齡組成比較圖。</div>
+    </section>
+
+    <section class="panel active" id="controlsPanel">
+      <h2 class="panel-title">步驟 B：圖表與統計設定</h2>
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="scaleModeSelect">堆疊長條圖尺度</label>
+          <select id="scaleModeSelect">
+            <option value="percent" selected="">100% 年齡組成比例（%）— 最適合比較年齡結構</option>
+            <option value="count">絕對人數（人）— 同時比較人數規模</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="sortModeSelect">職業排列順序</label>
+          <select id="sortModeSelect">
+            <option value="old_share" selected="">依中高齡（50 歲以上）比例由高到低</option>
+            <option value="young_share">依青年（29 歲以下）比例由高到低</option>
+            <option value="total_desc">依總人數由高到低</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="occColSelect">職業欄位</label>
+          <select id="occColSelect">
+            <option value="w_occupqual1" selected="">主要合格職業 (w_occupqual1)</option>
+            <option value="w_occupqual2">第 2 合格職業 (w_occupqual2)</option>
+            <option value="w_occupqual3">第 3 合格職業 (w_occupqual3)</option>
+            <option value="w_occuppotn1">第 1 潛在職業 (w_occuppotn1)</option>
+            <option value="w_occuppotn2">第 2 潛在職業 (w_occuppotn2)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="refYearInput">年齡計算基準年</label>
+          <input type="number" id="refYearInput" value="1942" min="1900" max="2030">
+        </div>
+      </div>
+
+      <div class="checkbox-row">
+        <label>
+          <input type="checkbox" id="onlyJapaneseChk" checked="">
+          僅統計日本裔（<code>w_ethnicity</code> 以 <code>Japanese</code> 開頭）
+        </label>
+        <label>
+          <input type="checkbox" id="normalizeCodeChk" checked="">
+          自動清洗職業代碼（1–2 碼前補零如 <code>72→072</code>，還原 Excel 日期如 <code>4-Jan→1-4</code>）
+        </label>
+      </div>
+    </section>
+
+    <main id="resultsArea"><section class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <h2 class="chart-card-title">所選日本移民職業之年齡組成對比（堆疊長條圖）</h2>
+              <div class="chart-card-sub">共比較 <strong>6</strong> 項職業，合計 <strong>18,744</strong> 人（基準年 1942 年）</div>
+            </div>
+          </div>
+        <div class="legend-row"><span class="legend-item"><span class="legend-swatch" style="background:#7ec4cf"></span><span>19 歲以下</span></span><span class="legend-item"><span class="legend-swatch" style="background:#3d93a8"></span><span>20–29 歲</span></span><span class="legend-item"><span class="legend-swatch" style="background:#1d4e5f"></span><span>30–39 歲</span></span><span class="legend-item"><span class="legend-swatch" style="background:#e9c46a"></span><span>40–49 歲</span></span><span class="legend-item"><span class="legend-swatch" style="background:#e08e45"></span><span>50–59 歲</span></span><span class="legend-item"><span class="legend-swatch" style="background:#c95b3c"></span><span>60–69 歲</span></span><span class="legend-item"><span class="legend-swatch" style="background:#8c2f39"></span><span>70 歲以上</span></span></div><div class="svg-wrap"><svg class="stacked-chart" viewBox="0 0 980 308"><line x1="300" x2="300" y1="12" y2="276" stroke="#b8b1a3"></line><text x="300" y="298" text-anchor="middle" font-size="11.5" fill="#6c7370">0%</text><line x1="413" x2="413" y1="12" y2="276" stroke="#ece8df"></line><text x="413" y="298" text-anchor="middle" font-size="11.5" fill="#6c7370">20%</text><line x1="526" x2="526" y1="12" y2="276" stroke="#ece8df"></line><text x="526" y="298" text-anchor="middle" font-size="11.5" fill="#6c7370">40%</text><line x1="639" x2="639" y1="12" y2="276" stroke="#ece8df"></line><text x="639" y="298" text-anchor="middle" font-size="11.5" fill="#6c7370">60%</text><line x1="752" x2="752" y1="12" y2="276" stroke="#ece8df"></line><text x="752" y="298" text-anchor="middle" font-size="11.5" fill="#6c7370">80%</text><line x1="865" x2="865" y1="12" y2="276" stroke="#ece8df"></line><text x="865" y="298" text-anchor="middle" font-size="11.5" fill="#6c7370">100%</text><text x="290" y="32" text-anchor="end" font-size="12.5" font-weight="600" fill="#1f2421">Hotel and Restaurant Managers</text><text x="290" y="45" text-anchor="end" font-size="11" fill="#5d6460">旅館與餐廳經理 [071]</text><rect class="bar-seg" x="300" y="21" width="2.3957597173144873" height="26" fill="#7ec4cf"></rect><rect class="bar-seg" x="302.3957597173145" y="21" width="53.1060070671378" height="26" fill="#3d93a8"></rect><text x="328.9487632508834" y="38.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">9%</text><rect class="bar-seg" x="355.5017667844523" y="21" width="57.89752650176679" height="26" fill="#1d4e5f"></rect><text x="384.4505300353357" y="38.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">10%</text><rect class="bar-seg" x="413.39929328621906" y="21" width="127.37455830388693" height="26" fill="#e9c46a"></rect><text x="477.08657243816253" y="38.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1f2421" style="pointer-events: none;">23%</text><rect class="bar-seg" x="540.773851590106" y="21" width="198.04946996466433" height="26" fill="#e08e45"></rect><text x="639.7985865724381" y="38.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">35%</text><rect class="bar-seg" x="738.8233215547704" y="21" width="118.59010600706713" height="26" fill="#c95b3c"></rect><text x="798.1183745583039" y="38.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">21%</text><rect class="bar-seg" x="857.4134275618375" y="21" width="7.586572438162544" height="26" fill="#8c2f39"></rect><text x="873" y="38.68" font-size="11.5" fill="#464d49">1,415 人 (均 49.5歲)</text><text x="290" y="76" text-anchor="end" font-size="12.5" font-weight="600" fill="#1f2421">Truck Farmers</text><text x="290" y="89" text-anchor="end" font-size="11" fill="#5d6460">蔬果自耕農／菜農 [309]</text><rect class="bar-seg" x="300" y="65" width="3.3149495423609476" height="26" fill="#7ec4cf"></rect><rect class="bar-seg" x="303.3149495423609" y="65" width="155.2722365641868" height="26" fill="#3d93a8"></rect><text x="380.9510678244543" y="82.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">27%</text><rect class="bar-seg" x="458.58718610654773" y="65" width="61.790659469608066" height="26" fill="#1d4e5f"></rect><text x="489.48251584135176" y="82.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">11%</text><rect class="bar-seg" x="520.3778455761558" y="65" width="70.80732222482986" height="26" fill="#e9c46a"></rect><text x="555.7815066885707" y="82.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1f2421" style="pointer-events: none;">13%</text><rect class="bar-seg" x="591.1851678009856" y="65" width="134.9847453649378" height="26" fill="#e08e45"></rect><text x="658.6775404834545" y="82.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">24%</text><rect class="bar-seg" x="726.1699131659234" y="65" width="122.38793710396621" height="26" fill="#c95b3c"></rect><text x="787.3638817179065" y="82.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">22%</text><rect class="bar-seg" x="848.5578502698896" y="65" width="16.442149730110305" height="26" fill="#8c2f39"></rect><text x="873" y="82.68" font-size="11.5" fill="#464d49">4,261 人 (均 45.2歲)</text><text x="290" y="120" text-anchor="end" font-size="12.5" font-weight="600" fill="#1f2421">Gardeners and Grounds Keepers, Pa…</text><text x="290" y="133" text-anchor="end" font-size="11" fill="#5d6460">園丁與場地管理員 [340]</text><rect class="bar-seg" x="300" y="109" width="22.774442538593483" height="26" fill="#7ec4cf"></rect><rect class="bar-seg" x="322.77444253859346" y="109" width="125.74399656946827" height="26" fill="#3d93a8"></rect><text x="385.64644082332757" y="126.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">22%</text><rect class="bar-seg" x="448.5184391080617" y="109" width="77.2877358490566" height="26" fill="#1d4e5f"></rect><text x="487.16230703259004" y="126.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">14%</text><rect class="bar-seg" x="525.8061749571183" y="109" width="101.27358490566037" height="26" fill="#e9c46a"></rect><text x="576.4429674099484" y="126.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1f2421" style="pointer-events: none;">18%</text><rect class="bar-seg" x="627.0797598627787" y="109" width="140.5231560891938" height="26" fill="#e08e45"></rect><text x="697.3413379073756" y="126.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">25%</text><rect class="bar-seg" x="767.6029159519725" y="109" width="87.70583190394512" height="26" fill="#c95b3c"></rect><text x="811.4558319039451" y="126.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">16%</text><rect class="bar-seg" x="855.3087478559175" y="109" width="9.691252144082332" height="26" fill="#8c2f39"></rect><text x="873" y="126.68" font-size="11.5" fill="#464d49">2,332 人 (均 43.5歲)</text><text x="290" y="164" text-anchor="end" font-size="12.5" font-weight="600" fill="#1f2421">Retail Managers</text><text x="290" y="177" text-anchor="end" font-size="11" fill="#5d6460">零售店經理 [072]</text><rect class="bar-seg" x="300" y="153" width="1.2286424355389873" height="26" fill="#7ec4cf"></rect><rect class="bar-seg" x="301.228642435539" y="153" width="121.63560111835972" height="26" fill="#3d93a8"></rect><text x="362.04644299471886" y="170.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">22%</text><rect class="bar-seg" x="422.8642435538987" y="153" width="134.2730661696179" height="26" fill="#1d4e5f"></rect><text x="490.00077663870763" y="170.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">24%</text><rect class="bar-seg" x="557.1373097235166" y="153" width="118.65175520347935" height="26" fill="#e9c46a"></rect><text x="616.4631873252563" y="170.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1f2421" style="pointer-events: none;">21%</text><rect class="bar-seg" x="675.7890649269959" y="153" width="126.1991301646474" height="26" fill="#e08e45"></rect><text x="738.8886300093196" y="170.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">22%</text><rect class="bar-seg" x="801.9881950916433" y="153" width="56.693072382727564" height="26" fill="#c95b3c"></rect><text x="830.3347312830072" y="170.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">10%</text><rect class="bar-seg" x="858.6812674743709" y="153" width="6.318732525629078" height="26" fill="#8c2f39"></rect><text x="873" y="170.68" font-size="11.5" fill="#464d49">3,219 人 (均 42.3歲)</text><text x="290" y="208" text-anchor="end" font-size="12.5" font-weight="600" fill="#1f2421">Farm Hands, Vegetable</text><text x="290" y="221" text-anchor="end" font-size="11" fill="#5d6460">蔬菜農場工人 [319]</text><rect class="bar-seg" x="300" y="197" width="103.51145038167937" height="26" fill="#7ec4cf"></rect><text x="351.7557251908397" y="214.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1f2421" style="pointer-events: none;">18%</text><rect class="bar-seg" x="403.51145038167937" y="197" width="174.41258611059394" height="26" fill="#3d93a8"></rect><text x="490.7177434369763" y="214.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">31%</text><rect class="bar-seg" x="577.9240364922733" y="197" width="35.6609569912493" height="26" fill="#1d4e5f"></rect><text x="595.754514987898" y="214.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">6%</text><rect class="bar-seg" x="613.5849934835227" y="197" width="89.09979519642525" height="26" fill="#e9c46a"></rect><text x="658.1348910817353" y="214.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1f2421" style="pointer-events: none;">16%</text><rect class="bar-seg" x="702.6847886799479" y="197" width="85.20759635077266" height="26" fill="#e08e45"></rect><text x="745.2885868553343" y="214.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">15%</text><rect class="bar-seg" x="787.8923850307206" y="197" width="65.2206293055297" height="26" fill="#c95b3c"></rect><text x="820.5026996834854" y="214.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">12%</text><rect class="bar-seg" x="853.1130143362502" y="197" width="11.886985663749766" height="26" fill="#8c2f39"></rect><text x="873" y="214.68" font-size="11.5" fill="#464d49">5,371 人 (均 36.6歲)</text><text x="290" y="252" text-anchor="end" font-size="12.5" font-weight="600" fill="#1f2421">Maids, General</text><text x="290" y="265" text-anchor="end" font-size="11" fill="#5d6460">家務女傭 [206]</text><rect class="bar-seg" x="300" y="241" width="98.99347623485554" height="26" fill="#7ec4cf"></rect><text x="349.49673811742775" y="258.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1f2421" style="pointer-events: none;">18%</text><rect class="bar-seg" x="398.9934762348555" y="241" width="353.58574091332713" height="26" fill="#3d93a8"></rect><text x="575.786346691519" y="258.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">63%</text><rect class="bar-seg" x="752.5792171481826" y="241" width="36.859273066169614" height="26" fill="#1d4e5f"></rect><text x="771.0088536812674" y="258.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" style="pointer-events: none;">7%</text><rect class="bar-seg" x="789.4384902143522" y="241" width="44.757688723205966" height="26" fill="#e9c46a"></rect><text x="811.8173345759552" y="258.16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1f2421" style="pointer-events: none;">8%</text><rect class="bar-seg" x="834.1961789375582" y="241" width="22.378844361602983" height="26" fill="#e08e45"></rect><rect class="bar-seg" x="856.5750232991612" y="241" width="7.898415657036346" height="26" fill="#c95b3c"></rect><rect class="bar-seg" x="864.4734389561976" y="241" width="0.8" height="26" fill="#8c2f39"></rect><text x="873" y="258.68" font-size="11.5" fill="#464d49">2,146 人 (均 26.4歲)</text></svg></div></section><section class="subcards-grid"><article class="sub-card">
+            <h3>Hotel and Restaurant Managers（旅館與餐廳經理）</h3>
+            <div class="sub-card-sub">
+              代碼 <code>071</code> ｜ 總計 <strong>1,415</strong> 人 ｜ 平均年齡 <strong>49.5</strong> 歲 ｜ 50 歲以上佔 <strong>57.4%</strong>
+            </div>
+          <div class="svg-wrap"><svg class="stacked-chart" viewBox="0 0 540 132"><line x1="56" x2="56" y1="6" y2="108" stroke="#b8b1a3"></line><text x="56" y="126" text-anchor="middle" font-size="10" fill="#6c7370">0%</text><line x1="159" x2="159" y1="6" y2="108" stroke="#ece8df"></line><text x="159" y="126" text-anchor="middle" font-size="10" fill="#6c7370">25%</text><line x1="262" x2="262" y1="6" y2="108" stroke="#ece8df"></line><text x="262" y="126" text-anchor="middle" font-size="10" fill="#6c7370">50%</text><line x1="365" x2="365" y1="6" y2="108" stroke="#ece8df"></line><text x="365" y="126" text-anchor="middle" font-size="10" fill="#6c7370">75%</text><line x1="468" x2="468" y1="6" y2="108" stroke="#ece8df"></line><text x="468" y="126" text-anchor="middle" font-size="10" fill="#6c7370">100%</text><text x="48" y="27.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">合計</text><rect class="bar-seg" x="56" y="13" width="1.7469964664310953" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="57.74699646643109" y="13" width="38.72508833922261" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="96.47208480565371" y="13" width="42.21908127208481" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="138.6911660777385" y="13" width="92.88197879858657" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="231.57314487632507" y="13" width="144.4183745583039" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="375.99151943462897" y="13" width="86.47632508833922" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="462.4678445229682" y="13" width="5.532155477031802" height="20" fill="#8c2f39"></rect><text x="474" y="27.4" font-size="10.5" fill="#464d49">1,415 人</text><text x="48" y="61.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">男性</text><rect class="bar-seg" x="56" y="47" width="1.5740210124164278" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="57.57402101241643" y="47" width="31.48042024832856" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="89.054441260745" y="47" width="36.59598853868195" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="125.65042979942695" y="47" width="67.28939828080229" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="192.93982808022923" y="47" width="160.9436485195797" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="353.88347659980894" y="47" width="107.0334288443171" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="460.91690544412603" y="47" width="7.083094555873926" height="20" fill="#8c2f39"></rect><text x="474" y="61.4" font-size="10.5" fill="#464d49">1,047 人</text><text x="48" y="95.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">女性</text><rect class="bar-seg" x="56" y="81" width="2.2391304347826084" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="58.23913043478261" y="81" width="59.33695652173913" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="117.57608695652175" y="81" width="58.21739130434782" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="175.79347826086956" y="81" width="165.69565217391306" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="341.4891304347826" y="81" width="97.40217391304347" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="438.8913043478261" y="81" width="27.989130434782606" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="466.88043478260875" y="81" width="1.1195652173913042" height="20" fill="#8c2f39"></rect><text x="474" y="95.4" font-size="10.5" fill="#464d49">368 人</text></svg></div></article><article class="sub-card">
+            <h3>Truck Farmers（蔬果自耕農／菜農）</h3>
+            <div class="sub-card-sub">
+              代碼 <code>309</code> ｜ 總計 <strong>4,261</strong> 人 ｜ 平均年齡 <strong>45.2</strong> 歲 ｜ 50 歲以上佔 <strong>48.5%</strong>
+            </div>
+          <div class="svg-wrap"><svg class="stacked-chart" viewBox="0 0 540 132"><line x1="56" x2="56" y1="6" y2="108" stroke="#b8b1a3"></line><text x="56" y="126" text-anchor="middle" font-size="10" fill="#6c7370">0%</text><line x1="159" x2="159" y1="6" y2="108" stroke="#ece8df"></line><text x="159" y="126" text-anchor="middle" font-size="10" fill="#6c7370">25%</text><line x1="262" x2="262" y1="6" y2="108" stroke="#ece8df"></line><text x="262" y="126" text-anchor="middle" font-size="10" fill="#6c7370">50%</text><line x1="365" x2="365" y1="6" y2="108" stroke="#ece8df"></line><text x="365" y="126" text-anchor="middle" font-size="10" fill="#6c7370">75%</text><line x1="468" x2="468" y1="6" y2="108" stroke="#ece8df"></line><text x="468" y="126" text-anchor="middle" font-size="10" fill="#6c7370">100%</text><text x="48" y="27.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">合計</text><rect class="bar-seg" x="56" y="13" width="2.4172729406242666" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="58.417272940624265" y="13" width="113.22506453884066" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="171.6423374794649" y="13" width="45.05796761323632" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="216.70030509270123" y="13" width="51.63295001173434" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="268.3332551044356" y="13" width="98.43135414222013" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="366.7646092466557" y="13" width="89.24571696784793" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="456.0103262145036" y="13" width="11.989673785496363" height="20" fill="#8c2f39"></rect><text x="474" y="27.4" font-size="10.5" fill="#464d49">4,261 人</text><text x="48" y="61.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">男性</text><rect class="bar-seg" x="56" y="47" width="2.2972121212121213" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="58.29721212121212" y="47" width="112.56339393939395" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="170.86060606060607" y="47" width="44.945454545454545" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="215.8060606060606" y="47" width="49.93939393939394" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="265.74545454545455" y="47" width="98.78012121212122" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="364.5255757575758" y="47" width="91.18933333333334" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="455.71490909090915" y="47" width="12.285090909090908" height="20" fill="#8c2f39"></rect><text x="474" y="61.4" font-size="10.5" fill="#464d49">4,125 人</text><text x="48" y="95.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">女性</text><rect class="bar-seg" x="56" y="81" width="6.058823529411764" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="62.05882352941176" y="81" width="133.2941176470588" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="195.35294117647058" y="81" width="48.47058823529411" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="243.8235294117647" y="81" width="103" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="346.8235294117647" y="81" width="87.8529411764706" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="434.6764705882353" y="81" width="30.294117647058826" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="464.97058823529414" y="81" width="3.029411764705882" height="20" fill="#8c2f39"></rect><text x="474" y="95.4" font-size="10.5" fill="#464d49">136 人</text></svg></div></article><article class="sub-card">
+            <h3>Gardeners and Grounds Keepers, Parks, Cemetaries, Etc.（園丁與場地管理員）</h3>
+            <div class="sub-card-sub">
+              代碼 <code>340</code> ｜ 總計 <strong>2,332</strong> 人 ｜ 平均年齡 <strong>43.5</strong> 歲 ｜ 50 歲以上佔 <strong>42.1%</strong>
+            </div>
+          <div class="svg-wrap"><svg class="stacked-chart" viewBox="0 0 540 132"><line x1="56" x2="56" y1="6" y2="108" stroke="#b8b1a3"></line><text x="56" y="126" text-anchor="middle" font-size="10" fill="#6c7370">0%</text><line x1="159" x2="159" y1="6" y2="108" stroke="#ece8df"></line><text x="159" y="126" text-anchor="middle" font-size="10" fill="#6c7370">25%</text><line x1="262" x2="262" y1="6" y2="108" stroke="#ece8df"></line><text x="262" y="126" text-anchor="middle" font-size="10" fill="#6c7370">50%</text><line x1="365" x2="365" y1="6" y2="108" stroke="#ece8df"></line><text x="365" y="126" text-anchor="middle" font-size="10" fill="#6c7370">75%</text><line x1="468" x2="468" y1="6" y2="108" stroke="#ece8df"></line><text x="468" y="126" text-anchor="middle" font-size="10" fill="#6c7370">100%</text><text x="48" y="27.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">合計</text><rect class="bar-seg" x="56" y="13" width="16.60720411663808" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="72.60720411663809" y="13" width="91.69296740994854" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="164.3001715265866" y="13" width="56.35849056603774" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="220.65866209262435" y="13" width="73.84905660377358" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="294.50771869639794" y="13" width="102.46998284734133" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="396.9777015437393" y="13" width="63.955403087478565" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="460.9331046312178" y="13" width="7.066895368782162" height="20" fill="#8c2f39"></rect><text x="474" y="27.4" font-size="10.5" fill="#464d49">2,332 人</text><text x="48" y="61.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">男性</text><rect class="bar-seg" x="56" y="47" width="16.70030185424752" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="72.70030185424753" y="47" width="91.85166019836136" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="164.55196205260887" y="47" width="56.496765847347994" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="221.04872789995687" y="47" width="73.73005605864596" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="294.77878395860284" y="47" width="102.68909012505391" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="397.46787408365674" y="47" width="63.603277274687365" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="461.0711513583441" y="47" width="6.928848641655885" height="20" fill="#8c2f39"></rect><text x="474" y="61.4" font-size="10.5" fill="#464d49">2,319 人</text><text x="48" y="95.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">女性</text><rect class="bar-seg" x="56" y="81" width="63.38461538461539" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="119.38461538461539" y="81" width="31.692307692307693" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="151.0769230769231" y="81" width="95.07692307692307" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="246.15384615384616" y="81" width="63.38461538461539" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="309.53846153846155" y="81" width="126.76923076923077" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="436.3076923076923" y="81" width="31.692307692307693" height="20" fill="#8c2f39"></rect><text x="474" y="95.4" font-size="10.5" fill="#464d49">13 人</text></svg></div></article><article class="sub-card">
+            <h3>Retail Managers（零售店經理）</h3>
+            <div class="sub-card-sub">
+              代碼 <code>072</code> ｜ 總計 <strong>3,219</strong> 人 ｜ 平均年齡 <strong>42.3</strong> 歲 ｜ 50 歲以上佔 <strong>33.5%</strong>
+            </div>
+          <div class="svg-wrap"><svg class="stacked-chart" viewBox="0 0 540 132"><line x1="56" x2="56" y1="6" y2="108" stroke="#b8b1a3"></line><text x="56" y="126" text-anchor="middle" font-size="10" fill="#6c7370">0%</text><line x1="159" x2="159" y1="6" y2="108" stroke="#ece8df"></line><text x="159" y="126" text-anchor="middle" font-size="10" fill="#6c7370">25%</text><line x1="262" x2="262" y1="6" y2="108" stroke="#ece8df"></line><text x="262" y="126" text-anchor="middle" font-size="10" fill="#6c7370">50%</text><line x1="365" x2="365" y1="6" y2="108" stroke="#ece8df"></line><text x="365" y="126" text-anchor="middle" font-size="10" fill="#6c7370">75%</text><line x1="468" x2="468" y1="6" y2="108" stroke="#ece8df"></line><text x="468" y="126" text-anchor="middle" font-size="10" fill="#6c7370">100%</text><text x="48" y="27.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">合計</text><rect class="bar-seg" x="56" y="13" width="0.8959304131717926" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="56.89593041317179" y="13" width="88.69711090400745" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="145.59304131717923" y="13" width="97.91239515377447" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="243.5054364709537" y="13" width="86.52127990059024" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="330.02671637154396" y="13" width="92.02485243864554" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="422.0515688101895" y="13" width="41.340789064927" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="463.3923578751165" y="13" width="4.607642124883505" height="20" fill="#8c2f39"></rect><text x="474" y="27.4" font-size="10.5" fill="#464d49">3,219 人</text><text x="48" y="61.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">男性</text><rect class="bar-seg" x="56" y="47" width="1.0212464589235126" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="57.021246458923514" y="47" width="82.42917847025495" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="139.45042492917847" y="47" width="102.27053824362606" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="241.72096317280455" y="47" width="80.8243626062323" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="322.54532577903683" y="47" width="94.97592067988668" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="417.52124645892354" y="47" width="45.22662889518413" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="462.7478753541077" y="47" width="5.2521246458923505" height="20" fill="#8c2f39"></rect><text x="474" y="61.4" font-size="10.5" fill="#464d49">2,824 人</text><text x="48" y="95.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">女性</text><rect class="bar-seg" x="56" y="81" width="133.50886075949367" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="189.50886075949367" y="81" width="66.75443037974684" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="256.2632911392405" y="81" width="127.2506329113924" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="383.5139240506329" y="81" width="70.926582278481" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="454.44050632911393" y="81" width="13.559493670886077" height="20" fill="#c95b3c"></rect><text x="474" y="95.4" font-size="10.5" fill="#464d49">395 人</text></svg></div></article><article class="sub-card">
+            <h3>Farm Hands, Vegetable（蔬菜農場工人）</h3>
+            <div class="sub-card-sub">
+              代碼 <code>319</code> ｜ 總計 <strong>5,371</strong> 人 ｜ 平均年齡 <strong>36.6</strong> 歲 ｜ 50 歲以上佔 <strong>28.7%</strong>
+            </div>
+          <div class="svg-wrap"><svg class="stacked-chart" viewBox="0 0 540 132"><line x1="56" x2="56" y1="6" y2="108" stroke="#b8b1a3"></line><text x="56" y="126" text-anchor="middle" font-size="10" fill="#6c7370">0%</text><line x1="159" x2="159" y1="6" y2="108" stroke="#ece8df"></line><text x="159" y="126" text-anchor="middle" font-size="10" fill="#6c7370">25%</text><line x1="262" x2="262" y1="6" y2="108" stroke="#ece8df"></line><text x="262" y="126" text-anchor="middle" font-size="10" fill="#6c7370">50%</text><line x1="365" x2="365" y1="6" y2="108" stroke="#ece8df"></line><text x="365" y="126" text-anchor="middle" font-size="10" fill="#6c7370">75%</text><line x1="468" x2="468" y1="6" y2="108" stroke="#ece8df"></line><text x="468" y="126" text-anchor="middle" font-size="10" fill="#6c7370">100%</text><text x="48" y="27.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">合計</text><rect class="bar-seg" x="56" y="13" width="75.48091603053435" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="131.48091603053433" y="13" width="127.18227518153044" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="258.66319121206476" y="13" width="26.004096071495063" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="284.6672872835598" y="13" width="64.9718860547384" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="349.6391733382982" y="13" width="62.13368087879352" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="411.7728542170917" y="13" width="47.559113759076524" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="459.33196797616824" y="13" width="8.668032023831687" height="20" fill="#8c2f39"></rect><text x="474" y="27.4" font-size="10.5" fill="#464d49">5,371 人</text><text x="48" y="61.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">男性</text><rect class="bar-seg" x="56" y="47" width="97.32859680284191" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="153.3285968028419" y="47" width="133.30846654825342" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="286.6370633510953" y="47" width="19.14860864416815" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="305.78567199526344" y="47" width="28.417998815867378" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="334.2036708111308" y="47" width="56.22616933096507" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="390.4298401420959" y="47" width="64.39786856127887" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="454.82770870337475" y="47" width="13.172291296625222" height="20" fill="#8c2f39"></rect><text x="474" y="61.4" font-size="10.5" fill="#464d49">3,378 人</text><text x="48" y="95.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">女性</text><rect class="bar-seg" x="56" y="81" width="38.45057701956849" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="94.4505770195685" y="81" width="116.79879578524837" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="211.24937280481686" y="81" width="37.6236828901154" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="248.87305569493225" y="81" width="126.92824887104868" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="375.8013045659809" y="81" width="72.14651279478174" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="447.94781736076266" y="81" width="19.018564977420976" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="466.9663823381836" y="81" width="1.0336176618163573" height="20" fill="#8c2f39"></rect><text x="474" y="95.4" font-size="10.5" fill="#464d49">1,993 人</text></svg></div></article><article class="sub-card">
+            <h3>Maids, General（家務女傭）</h3>
+            <div class="sub-card-sub">
+              代碼 <code>206</code> ｜ 總計 <strong>2,146</strong> 人 ｜ 平均年齡 <strong>26.4</strong> 歲 ｜ 50 歲以上佔 <strong>5.5%</strong>
+            </div>
+          <div class="svg-wrap"><svg class="stacked-chart" viewBox="0 0 540 132"><line x1="56" x2="56" y1="6" y2="108" stroke="#b8b1a3"></line><text x="56" y="126" text-anchor="middle" font-size="10" fill="#6c7370">0%</text><line x1="159" x2="159" y1="6" y2="108" stroke="#ece8df"></line><text x="159" y="126" text-anchor="middle" font-size="10" fill="#6c7370">25%</text><line x1="262" x2="262" y1="6" y2="108" stroke="#ece8df"></line><text x="262" y="126" text-anchor="middle" font-size="10" fill="#6c7370">50%</text><line x1="365" x2="365" y1="6" y2="108" stroke="#ece8df"></line><text x="365" y="126" text-anchor="middle" font-size="10" fill="#6c7370">75%</text><line x1="468" x2="468" y1="6" y2="108" stroke="#ece8df"></line><text x="468" y="126" text-anchor="middle" font-size="10" fill="#6c7370">100%</text><text x="48" y="27.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">合計</text><rect class="bar-seg" x="56" y="13" width="72.18639328984156" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="128.18639328984156" y="13" width="257.8359739049394" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="386.02236719478094" y="13" width="26.87791239515377" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="412.9002795899347" y="13" width="32.637465051258154" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="445.5377446411929" y="13" width="16.318732525629077" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="461.85647716682195" y="13" width="5.75955265610438" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="467.61602982292635" y="13" width="0.8" height="20" fill="#8c2f39"></rect><text x="474" y="27.4" font-size="10.5" fill="#464d49">2,146 人</text><text x="48" y="61.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">男性</text><rect class="bar-seg" x="56" y="47" width="31.692307692307693" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="87.6923076923077" y="47" width="190.15384615384613" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="277.8461538461538" y="47" width="15.846153846153847" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="293.6923076923077" y="47" width="110.92307692307692" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="404.6153846153846" y="47" width="47.53846153846153" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="452.15384615384613" y="47" width="15.846153846153847" height="20" fill="#8c2f39"></rect><text x="474" y="61.4" font-size="10.5" fill="#464d49">26 人</text><text x="48" y="95.4" text-anchor="end" font-size="11.5" font-weight="600" fill="#222725">女性</text><rect class="bar-seg" x="56" y="81" width="72.68301886792452" height="20" fill="#7ec4cf"></rect><rect class="bar-seg" x="128.68301886792452" y="81" width="258.6660377358491" height="20" fill="#3d93a8"></rect><rect class="bar-seg" x="387.34905660377365" y="81" width="27.01320754716981" height="20" fill="#1d4e5f"></rect><rect class="bar-seg" x="414.3622641509435" y="81" width="33.0377358490566" height="20" fill="#e9c46a"></rect><rect class="bar-seg" x="447.4000000000001" y="81" width="15.158490566037734" height="20" fill="#e08e45"></rect><rect class="bar-seg" x="462.55849056603785" y="81" width="5.247169811320755" height="20" fill="#c95b3c"></rect><rect class="bar-seg" x="467.8056603773586" y="81" width="0.8" height="20" fill="#8c2f39"></rect><text x="474" y="95.4" font-size="10.5" fill="#464d49">2,120 人</text></svg></div></article></section><section class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <h2 class="chart-card-title">各職業年齡組成詳細數據表</h2>
+              <div class="chart-card-sub">同時列出各年齡層人數與佔該職業總人數之百分比</div>
+            </div>
+          </div>
+        <div style="overflow-x: auto;"><table class="data-table"><thead><tr><th>職業名稱</th><th>代碼</th><th class="num">總人數</th><th class="num">平均年齡</th><th class="num">19 歲以下</th><th class="num">20–29 歲</th><th class="num">30–39 歲</th><th class="num">40–49 歲</th><th class="num">50–59 歲</th><th class="num">60–69 歲</th><th class="num">70 歲以上</th></tr></thead><tbody><tr><td><strong>Hotel and Restaurant Managers</strong><br><span style="color:var(--text-muted);font-size:0.78rem">旅館與餐廳經理</span></td><td><code>071</code></td><td class="num">1,415</td><td class="num">49.5</td><td class="num">6<br><span style="color:var(--text-muted);font-size:0.75rem">(0.4%)</span></td><td class="num">133<br><span style="color:var(--text-muted);font-size:0.75rem">(9.4%)</span></td><td class="num">145<br><span style="color:var(--text-muted);font-size:0.75rem">(10.2%)</span></td><td class="num">319<br><span style="color:var(--text-muted);font-size:0.75rem">(22.5%)</span></td><td class="num">496<br><span style="color:var(--text-muted);font-size:0.75rem">(35.1%)</span></td><td class="num">297<br><span style="color:var(--text-muted);font-size:0.75rem">(21.0%)</span></td><td class="num">19<br><span style="color:var(--text-muted);font-size:0.75rem">(1.3%)</span></td></tr><tr><td><strong>Truck Farmers</strong><br><span style="color:var(--text-muted);font-size:0.78rem">蔬果自耕農／菜農</span></td><td><code>309</code></td><td class="num">4,261</td><td class="num">45.2</td><td class="num">25<br><span style="color:var(--text-muted);font-size:0.75rem">(0.6%)</span></td><td class="num">1,171<br><span style="color:var(--text-muted);font-size:0.75rem">(27.5%)</span></td><td class="num">466<br><span style="color:var(--text-muted);font-size:0.75rem">(10.9%)</span></td><td class="num">534<br><span style="color:var(--text-muted);font-size:0.75rem">(12.5%)</span></td><td class="num">1,018<br><span style="color:var(--text-muted);font-size:0.75rem">(23.9%)</span></td><td class="num">923<br><span style="color:var(--text-muted);font-size:0.75rem">(21.7%)</span></td><td class="num">124<br><span style="color:var(--text-muted);font-size:0.75rem">(2.9%)</span></td></tr><tr><td><strong>Gardeners and Grounds Keepers, Parks, Cemetaries, Etc.</strong><br><span style="color:var(--text-muted);font-size:0.78rem">園丁與場地管理員</span></td><td><code>340</code></td><td class="num">2,332</td><td class="num">43.5</td><td class="num">94<br><span style="color:var(--text-muted);font-size:0.75rem">(4.0%)</span></td><td class="num">519<br><span style="color:var(--text-muted);font-size:0.75rem">(22.3%)</span></td><td class="num">319<br><span style="color:var(--text-muted);font-size:0.75rem">(13.7%)</span></td><td class="num">418<br><span style="color:var(--text-muted);font-size:0.75rem">(17.9%)</span></td><td class="num">580<br><span style="color:var(--text-muted);font-size:0.75rem">(24.9%)</span></td><td class="num">362<br><span style="color:var(--text-muted);font-size:0.75rem">(15.5%)</span></td><td class="num">40<br><span style="color:var(--text-muted);font-size:0.75rem">(1.7%)</span></td></tr><tr><td><strong>Retail Managers</strong><br><span style="color:var(--text-muted);font-size:0.78rem">零售店經理</span></td><td><code>072</code></td><td class="num">3,219</td><td class="num">42.3</td><td class="num">7<br><span style="color:var(--text-muted);font-size:0.75rem">(0.2%)</span></td><td class="num">693<br><span style="color:var(--text-muted);font-size:0.75rem">(21.5%)</span></td><td class="num">765<br><span style="color:var(--text-muted);font-size:0.75rem">(23.8%)</span></td><td class="num">676<br><span style="color:var(--text-muted);font-size:0.75rem">(21.0%)</span></td><td class="num">719<br><span style="color:var(--text-muted);font-size:0.75rem">(22.3%)</span></td><td class="num">323<br><span style="color:var(--text-muted);font-size:0.75rem">(10.0%)</span></td><td class="num">36<br><span style="color:var(--text-muted);font-size:0.75rem">(1.1%)</span></td></tr><tr><td><strong>Farm Hands, Vegetable</strong><br><span style="color:var(--text-muted);font-size:0.78rem">蔬菜農場工人</span></td><td><code>319</code></td><td class="num">5,371</td><td class="num">36.6</td><td class="num">984<br><span style="color:var(--text-muted);font-size:0.75rem">(18.3%)</span></td><td class="num">1,658<br><span style="color:var(--text-muted);font-size:0.75rem">(30.9%)</span></td><td class="num">339<br><span style="color:var(--text-muted);font-size:0.75rem">(6.3%)</span></td><td class="num">847<br><span style="color:var(--text-muted);font-size:0.75rem">(15.8%)</span></td><td class="num">810<br><span style="color:var(--text-muted);font-size:0.75rem">(15.1%)</span></td><td class="num">620<br><span style="color:var(--text-muted);font-size:0.75rem">(11.5%)</span></td><td class="num">113<br><span style="color:var(--text-muted);font-size:0.75rem">(2.1%)</span></td></tr><tr><td><strong>Maids, General</strong><br><span style="color:var(--text-muted);font-size:0.78rem">家務女傭</span></td><td><code>206</code></td><td class="num">2,146</td><td class="num">26.4</td><td class="num">376<br><span style="color:var(--text-muted);font-size:0.75rem">(17.5%)</span></td><td class="num">1,343<br><span style="color:var(--text-muted);font-size:0.75rem">(62.6%)</span></td><td class="num">140<br><span style="color:var(--text-muted);font-size:0.75rem">(6.5%)</span></td><td class="num">170<br><span style="color:var(--text-muted);font-size:0.75rem">(7.9%)</span></td><td class="num">85<br><span style="color:var(--text-muted);font-size:0.75rem">(4.0%)</span></td><td class="num">30<br><span style="color:var(--text-muted);font-size:0.75rem">(1.4%)</span></td><td class="num">2<br><span style="color:var(--text-muted);font-size:0.75rem">(0.1%)</span></td></tr></tbody></table></div></section></main>
+  </div>
+
+  <div class="tooltip" id="tooltip" style="display: none;"></div>
+
+  <script>
+    (function () {
+      const NEEDED_COLS = [
+        "m_birthyear", "m_gender", "w_ethnicity",
+        "w_occupqual1", "w_occupqual2", "w_occupqual3", "w_occuppotn1", "w_occuppotn2"
+      ];
+
+      const MONTH_MAP = {
+        Jan: "1", Feb: "2", Mar: "3", Apr: "4", May: "5", Jun: "6",
+        Jul: "7", Aug: "8", Sep: "9", Oct: "10", Nov: "11", Dec: "12"
+      };
+
+      const AGE_BANDS = [
+        { id: "a19", label: "19 歲以下", min: 0, max: 19, color: "#7ec4cf" },
+        { id: "a20", label: "20–29 歲", min: 20, max: 29, color: "#3d93a8" },
+        { id: "a30", label: "30–39 歲", min: 30, max: 39, color: "#1d4e5f" },
+        { id: "a40", label: "40–49 歲", min: 40, max: 49, color: "#e9c46a" },
+        { id: "a50", label: "50–59 歲", min: 50, max: 59, color: "#e08e45" },
+        { id: "a60", label: "60–69 歲", min: 60, max: 69, color: "#c95b3c" },
+        { id: "a70", label: "70 歲以上", min: 70, max: 120, color: "#8c2f39" }
+      ];
+
+      // Helpful Traditional Chinese annotations for classic textbook & frequent occupations
+      const ZH_HINTS = {
+        "Truck Farmers": "蔬果自耕農／菜農",
+        "Farm Hands, Vegetable": "蔬菜農場工人",
+        "Farm Hands, Fruit": "水果農場工人",
+        "Farm Hands, General Farms": "一般農場工人",
+        "Farm Managers and Foremen": "農場經理與領班",
+        "Fruit Farmers": "果農",
+        "Gardeners and Grounds Keepers, Parks, Cemetaries, Etc.": "園丁與場地管理員",
+        "Nursery Operators and Flower Growers": "苗圃與花卉種植業者",
+        "Nursery and Landscaping Laborers": "苗圃與景觀工人",
+        "Retail Managers": "零售店經理",
+        "Sales Clerks": "零售店員",
+        "Hotel and Restaurant Managers": "旅館與餐廳經理",
+        "Cooks, Except Private Family": "營業用廚師",
+        "Maids, General": "家務女傭",
+        "Clerical and Kindred Occupations": "一般文書與相關職業",
+        "Fishermen and Oystermen": "漁民／採牡蠣工",
+        "Semiskilled Chauffeurs and Drivers, Bus, Taxi, Truck, and Tractor": "巴士／計程車／卡車司機",
+        "Bookkeepers and Cashiers, Except Bank Cashiers": "簿記與出納員",
+        "Fruit and Vegetable Graders and Packers": "蔬果分級與包裝工",
+        "Unskilled Occupations in Canning and Preserving of Foods": "食品罐頭加工非技術工"
+      };
+
+      const PRESETS = {
+        classic: [
+          "Truck Farmers",
+          "Farm Hands, Vegetable",
+          "Gardeners and Grounds Keepers, Parks, Cemetaries, Etc.",
+          "Retail Managers",
+          "Hotel and Restaurant Managers",
+          "Maids, General"
+        ],
+        agri: [
+          "Truck Farmers",
+          "Fruit Farmers",
+          "Farm Managers and Foremen",
+          "Farm Hands, Vegetable",
+          "Farm Hands, Fruit",
+          "Gardeners and Grounds Keepers, Parks, Cemetaries, Etc."
+        ],
+        commerce: [
+          "Hotel and Restaurant Managers",
+          "Cooks, Except Private Family",
+          "Retail Managers",
+          "Sales Clerks",
+          "Clerical and Kindred Occupations"
+        ],
+        sea_land: [
+          "Truck Farmers",
+          "Fishermen and Oystermen",
+          "Gardeners and Grounds Keepers, Parks, Cemetaries, Etc.",
+          "Semiskilled Chauffeurs and Drivers, Bus, Taxi, Truck, and Tractor",
+          "Maids, General"
+        ],
+        clear: []
+      };
+
+      let state = {
+        records: null,
+        codebook: null,
+        occCatalog: [],        // Array<{ meaning, code, count }>
+        selectedOccs: new Set(PRESETS.classic),
+        initializedPreset: false
+      };
+
+      const mainFileInput = document.getElementById("mainFileInput");
+      const cbFileInput = document.getElementById("cbFileInput");
+      const mainDropZone = document.getElementById("mainDropZone");
+      const cbDropZone = document.getElementById("cbDropZone");
+      const mainBadge = document.getElementById("mainBadge");
+      const cbBadge = document.getElementById("cbBadge");
+      const mainMeta = document.getElementById("mainMeta");
+      const cbMeta = document.getElementById("cbMeta");
+      const progressWrap = document.getElementById("progressWrap");
+      const progressText = document.getElementById("progressText");
+      const progressPct = document.getElementById("progressPct");
+      const progressBarFill = document.getElementById("progressBarFill");
+
+      const pickerPanel = document.getElementById("pickerPanel");
+      const controlsPanel = document.getElementById("controlsPanel");
+      const occSearchInput = document.getElementById("occSearchInput");
+      const occList = document.getElementById("occList");
+      const selectedCountPill = document.getElementById("selectedCountPill");
+      const minWarnBox = document.getElementById("minWarnBox");
+      const resultsArea = document.getElementById("resultsArea");
+      const errorBanner = document.getElementById("errorBanner");
+      const tooltip = document.getElementById("tooltip");
+
+      const scaleModeSelect = document.getElementById("scaleModeSelect");
+      const sortModeSelect = document.getElementById("sortModeSelect");
+      const occColSelect = document.getElementById("occColSelect");
+      const refYearInput = document.getElementById("refYearInput");
+      const onlyJapaneseChk = document.getElementById("onlyJapaneseChk");
+      const normalizeCodeChk = document.getElementById("normalizeCodeChk");
+
+      function showError(msg) {
+        errorBanner.textContent = msg;
+        errorBanner.classList.add("active");
+      }
+
+      function clearError() {
+        errorBanner.textContent = "";
+        errorBanner.classList.remove("active");
+      }
+
+      function setProgress(text, pct) {
+        progressWrap.classList.add("active");
+        progressText.textContent = text;
+        const p = Math.max(0, Math.min(100, Math.round(pct)));
+        progressPct.textContent = p + "%";
+        progressBarFill.style.width = p + "%";
+      }
+
+      function hideProgress() {
+        progressWrap.classList.remove("active");
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+      }
+
+      async function parseCSVInChunks(file, onHeader, onRow, onProgress) {
+        const CHUNK_SIZE = 2 * 1024 * 1024;
+        const total = file.size;
+        const decoder = new TextDecoder("utf-8");
+
+        let offset = 0;
+        let inQuotes = false;
+        let justClosedQuote = false;
+        let field = "";
+        let row = [];
+        let isFirstRow = true;
+        let firstChar = true;
+
+        function finishRow() {
+          if (row.length === 0 && field === "") return;
+          row.push(field);
+          field = "";
+          if (isFirstRow) {
+            isFirstRow = false;
+            onHeader(row);
+          } else {
+            onRow(row);
+          }
+          row = [];
+        }
+
+        while (offset < total) {
+          const slice = file.slice(offset, Math.min(offset + CHUNK_SIZE, total));
+          const buf = await slice.arrayBuffer();
+          const isLast = offset + CHUNK_SIZE >= total;
+          const text = decoder.decode(buf, { stream: !isLast });
+
+          for (let i = 0; i < text.length; i++) {
+            const ch = text[i];
+            if (firstChar) {
+              firstChar = false;
+              if (ch === "\uFEFF") continue;
+            }
+            if (inQuotes) {
+              if (ch === '"') {
+                justClosedQuote = true;
+                inQuotes = false;
+              } else {
+                field += ch;
+              }
+            } else {
+              if (justClosedQuote) {
+                justClosedQuote = false;
+                if (ch === '"') {
+                  field += '"';
+                  inQuotes = true;
+                  continue;
+                }
+              }
+              if (ch === '"') {
+                inQuotes = true;
+              } else if (ch === ",") {
+                row.push(field);
+                field = "";
+              } else if (ch === "\n") {
+                finishRow();
+              } else if (ch === "\r") {
+                // ignore
+              } else {
+                field += ch;
+              }
+            }
+          }
+
+          offset += CHUNK_SIZE;
+          if (onProgress) onProgress(Math.min(100, (offset / total) * 100));
+          await new Promise((r) => setTimeout(r, 0));
+        }
+
+        if (field.length > 0 || row.length > 0) finishRow();
+      }
+
+      async function handleCodebookFile(file) {
+        clearError();
+        if (!file) return;
+        setProgress("正在解析職業代碼對照表 (" + file.name + ")...", 10);
+        try {
+          const map = new Map();
+          let codeIdx = -1;
+          let meaningIdx = -1;
+
+          await parseCSVInChunks(
+            file,
+            (headers) => {
+              const norm = headers.map((h) => h.trim().toLowerCase());
+              codeIdx = norm.indexOf("code");
+              meaningIdx = norm.indexOf("meaning");
+              if (codeIdx === -1 || meaningIdx === -1) {
+                throw new Error("對照表缺少 Code 或 Meaning 欄位，請確認上傳的是 cl_251.csv。");
+              }
+            },
+            (row) => {
+              const code = (row[codeIdx] || "").trim();
+              const meaning = (row[meaningIdx] || "").trim();
+              if (code) map.set(code, meaning || code);
+            },
+            (pct) => setProgress("正在解析職業代碼對照表...", pct)
+          );
+
+          state.codebook = map;
+          cbDropZone.classList.add("loaded");
+          cbBadge.textContent = "已載入";
+          cbMeta.textContent = `${file.name}（${formatBytes(file.size)}，${map.size.toLocaleString()} 組代碼）`;
+          hideProgress();
+          onBothReady();
+        } catch (err) {
+          hideProgress();
+          showError("讀取職業對照表失敗：" + err.message);
+        }
+      }
+
+      async function handleMainFile(file) {
+        clearError();
+        if (!file) return;
+        setProgress("正在讀取主資料檔 (" + file.name + ")...", 0);
+        try {
+          const colIndices = {};
+          const records = [];
+
+          await parseCSVInChunks(
+            file,
+            (headers) => {
+              const cleaned = headers.map((h) => h.trim());
+              for (const col of NEEDED_COLS) {
+                colIndices[col] = cleaned.indexOf(col);
+              }
+              if (colIndices.m_birthyear === -1 || colIndices.w_occupqual1 === -1) {
+                throw new Error("主資料檔缺少必要欄位（m_birthyear 或 w_occupqual1），請確認上傳正確的 CSV。");
+              }
+            },
+            (row) => {
+              const byRaw = row[colIndices.m_birthyear];
+              const by = byRaw ? parseInt(byRaw, 10) : NaN;
+              const eth = colIndices.w_ethnicity >= 0 ? (row[colIndices.w_ethnicity] || "").trim() : "";
+              records.push({
+                by: Number.isFinite(by) ? by : null,
+                g: colIndices.m_gender >= 0 ? (row[colIndices.m_gender] || "").trim() : "",
+                jp: eth === "" ? true : eth.startsWith("Japanese"),
+                w_occupqual1: colIndices.w_occupqual1 >= 0 ? (row[colIndices.w_occupqual1] || "").trim() : "",
+                w_occupqual2: colIndices.w_occupqual2 >= 0 ? (row[colIndices.w_occupqual2] || "").trim() : "",
+                w_occupqual3: colIndices.w_occupqual3 >= 0 ? (row[colIndices.w_occupqual3] || "").trim() : "",
+                w_occuppotn1: colIndices.w_occuppotn1 >= 0 ? (row[colIndices.w_occuppotn1] || "").trim() : "",
+                w_occuppotn2: colIndices.w_occuppotn2 >= 0 ? (row[colIndices.w_occuppotn2] || "").trim() : ""
+              });
+            },
+            (pct) => setProgress(`正在解析主資料檔 (${records.length.toLocaleString()} 筆)...`, pct)
+          );
+
+          state.records = records;
+          mainDropZone.classList.add("loaded");
+          mainBadge.textContent = "已載入";
+          mainMeta.textContent = `${file.name}（${formatBytes(file.size)}，${records.length.toLocaleString()} 筆資料）`;
+          hideProgress();
+          onBothReady();
+        } catch (err) {
+          hideProgress();
+          showError("讀取主資料檔失敗：" + err.message);
+        }
+      }
+
+      function normalizeOccCode(raw, codebook, doNorm) {
+        if (!raw) return null;
+        const s = raw.trim();
+        if (!s) return null;
+        if (!doNorm) {
+          return {
+            code: s,
+            meaning: codebook.get(s) || `[未對應代碼: ${s}]`
+          };
+        }
+        if (codebook.has(s)) {
+          return { code: s, meaning: codebook.get(s) };
+        }
+        if (/^\d{1,2}$/.test(s)) {
+          const padded = s.padStart(3, "0");
+          if (codebook.has(padded)) {
+            return { code: padded, meaning: codebook.get(padded) };
+          }
+        }
+        let m = s.match(/^(\d+)-(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/);
+        if (m) {
+          const cand = MONTH_MAP[m[2]] + "-" + m[1];
+          if (codebook.has(cand)) return { code: cand, meaning: codebook.get(cand) };
+          return { code: cand, meaning: `[未收錄代碼: ${cand} (原值 ${s})]` };
+        }
+        m = s.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)-(\d+)$/);
+        if (m) {
+          const cand = String(parseInt(m[2], 10)) + "-" + MONTH_MAP[m[1]];
+          if (codebook.has(cand)) return { code: cand, meaning: codebook.get(cand) };
+          return { code: cand, meaning: `[未收錄代碼: ${cand} (原值 ${s})]` };
+        }
+        return { code: s, meaning: `[未對應代碼: ${s}]` };
+      }
+
+      function onBothReady() {
+        if (!state.records || !state.codebook) return;
+        pickerPanel.classList.add("active");
+        controlsPanel.classList.add("active");
+        rebuildOccCatalog();
+        renderOccPicker();
+        renderCharts();
+      }
+
+      function rebuildOccCatalog() {
+        const occCol = occColSelect.value;
+        const onlyJp = onlyJapaneseChk.checked;
+        const doNorm = normalizeCodeChk.checked;
+        const counts = new Map();
+
+        for (let i = 0; i < state.records.length; i++) {
+          const rec = state.records[i];
+          if (onlyJp && !rec.jp) continue;
+          const parsed = normalizeOccCode(rec[occCol], state.codebook, doNorm);
+          if (!parsed) continue;
+          let entry = counts.get(parsed.meaning);
+          if (!entry) {
+            entry = { meaning: parsed.meaning, code: parsed.code, count: 0 };
+            counts.set(parsed.meaning, entry);
+          }
+          entry.count++;
+        }
+
+        state.occCatalog = Array.from(counts.values()).sort((a, b) => b.count - a.count);
+
+        // If preset items aren't present in this dataset, pick top 5 automatically
+        if (!state.initializedPreset) {
+          state.initializedPreset = true;
+          const available = new Set(state.occCatalog.map((x) => x.meaning));
+          const validPreset = PRESETS.classic.filter((m) => available.has(m));
+          if (validPreset.length >= 2) {
+            state.selectedOccs = new Set(validPreset);
+          } else {
+            state.selectedOccs = new Set(state.occCatalog.slice(0, 5).map((x) => x.meaning));
+          }
+        }
+      }
+
+      function renderOccPicker() {
+        const q = occSearchInput.value.trim().toLowerCase();
+        occList.innerHTML = "";
+
+        const filtered = state.occCatalog.filter((item) => {
+          if (!q) return true;
+          const zh = (ZH_HINTS[item.meaning] || "").toLowerCase();
+          return (
+            item.meaning.toLowerCase().includes(q) ||
+            item.code.toLowerCase().includes(q) ||
+            zh.includes(q)
+          );
+        });
+
+        // Show selected items first when not searching
+        const displayItems = q
+          ? filtered.slice(0, 120)
+          : [
+              ...filtered.filter((x) => state.selectedOccs.has(x.meaning)),
+              ...filtered.filter((x) => !state.selectedOccs.has(x.meaning)).slice(0, 120)
+            ];
+
+        displayItems.forEach((item) => {
+          const isChecked = state.selectedOccs.has(item.meaning);
+          const lbl = document.createElement("label");
+          lbl.className = "occ-item" + (isChecked ? " checked" : "");
+          const zh = ZH_HINTS[item.meaning] ? `（${ZH_HINTS[item.meaning]}）` : "";
+
+          lbl.innerHTML = `
+            <input type="checkbox" ${isChecked ? "checked" : ""} />
+            <div class="occ-item-text">
+              <span class="occ-item-name">${escapeHtml(item.meaning)} ${escapeHtml(zh)}</span>
+              <span class="occ-item-meta">代碼 ${escapeHtml(item.code)} ｜ ${item.count.toLocaleString()} 人</span>
+            </div>
+          `;
+
+          const cb = lbl.querySelector("input");
+          cb.addEventListener("change", () => {
+            if (cb.checked) {
+              state.selectedOccs.add(item.meaning);
+              lbl.classList.add("checked");
+            } else {
+              state.selectedOccs.delete(item.meaning);
+              lbl.classList.remove("checked");
+            }
+            updateSelectionUI();
+            renderCharts();
+          });
+
+          occList.appendChild(lbl);
+        });
+
+        updateSelectionUI();
+      }
+
+      function updateSelectionUI() {
+        const cnt = state.selectedOccs.size;
+        selectedCountPill.textContent = `已選 ${cnt} 項職業`;
+        minWarnBox.classList.toggle("active", cnt < 2);
+      }
+
+      function getBandIdx(age) {
+        for (let i = 0; i < AGE_BANDS.length; i++) {
+          if (age >= AGE_BANDS[i].min && age <= AGE_BANDS[i].max) return i;
+        }
+        return -1;
+      }
+
+      function renderCharts() {
+        if (!state.records || !state.codebook) return;
+        const selected = state.selectedOccs;
+        if (selected.size < 2) {
+          resultsArea.innerHTML = '<div class="empty-state">請於上方至少勾選 <strong>2 項</strong> 職業，系統將立即繪製它們的年齡組成堆疊長條圖。</div>';
+          return;
+        }
+
+        const occCol = occColSelect.value;
+        const refYear = parseInt(refYearInput.value, 10) || 1942;
+        const onlyJp = onlyJapaneseChk.checked;
+        const doNorm = normalizeCodeChk.checked;
+        const scaleMode = scaleModeSelect.value;
+        const sortMode = sortModeSelect.value;
+
+        // Aggregate per selected occupation
+        const statsMap = new Map();
+        const catalogLookup = new Map(state.occCatalog.map((x) => [x.meaning, x.code]));
+        selected.forEach((m) => {
+          statsMap.set(m, {
+            meaning: m,
+            zh: ZH_HINTS[m] || "",
+            code: catalogLookup.get(m) || "",
+            total: 0,
+            ageSum: 0,
+            bands: new Array(AGE_BANDS.length).fill(0),
+            maleTotal: 0,
+            maleBands: new Array(AGE_BANDS.length).fill(0),
+            femaleTotal: 0,
+            femaleBands: new Array(AGE_BANDS.length).fill(0)
+          });
+        });
+
+        for (let i = 0; i < state.records.length; i++) {
+          const rec = state.records[i];
+          if (onlyJp && !rec.jp) continue;
+          if (rec.by === null) continue;
+          const age = refYear - rec.by;
+          if (age < 0 || age > 110) continue;
+
+          const parsed = normalizeOccCode(rec[occCol], state.codebook, doNorm);
+          if (!parsed || !statsMap.has(parsed.meaning)) continue;
+
+          const st = statsMap.get(parsed.meaning);
+          const bIdx = getBandIdx(age);
+          if (bIdx === -1) continue;
+
+          st.total++;
+          st.ageSum += age;
+          st.bands[bIdx]++;
+          if (rec.g === "M") {
+            st.maleTotal++;
+            st.maleBands[bIdx]++;
+          } else if (rec.g === "F") {
+            st.femaleTotal++;
+            st.femaleBands[bIdx]++;
+          }
+        }
+
+        let items = Array.from(statsMap.values()).filter((x) => x.total > 0);
+        if (items.length === 0) {
+          resultsArea.innerHTML = '<div class="empty-state">所選職業在目前篩選條件下無有效資料。</div>';
+          return;
+        }
+
+        items.forEach((x) => {
+          x.meanAge = x.total ? x.ageSum / x.total : 0;
+          x.oldShare = x.total ? (x.bands[4] + x.bands[5] + x.bands[6]) / x.total : 0; // 50+
+          x.youngShare = x.total ? (x.bands[0] + x.bands[1]) / x.total : 0;           // <=29
+        });
+
+        if (sortMode === "old_share") {
+          items.sort((a, b) => b.oldShare - a.oldShare);
+        } else if (sortMode === "young_share") {
+          items.sort((a, b) => b.youngShare - a.youngShare);
+        } else {
+          items.sort((a, b) => b.total - a.total);
+        }
+
+        resultsArea.innerHTML = "";
+
+        // 1. Main comparison stacked bar chart card
+        const mainCard = document.createElement("section");
+        mainCard.className = "chart-card";
+        mainCard.innerHTML = `
+          <div class="chart-card-header">
+            <div>
+              <h2 class="chart-card-title">所選日本移民職業之年齡組成對比（堆疊長條圖）</h2>
+              <div class="chart-card-sub">共比較 <strong>${items.length}</strong> 項職業，合計 <strong>${items.reduce((a, b) => a + b.total, 0).toLocaleString()}</strong> 人（基準年 ${refYear} 年）</div>
+            </div>
+          </div>
+        `;
+
+        const legend = document.createElement("div");
+        legend.className = "legend-row";
+        AGE_BANDS.forEach((b) => {
+          const item = document.createElement("span");
+          item.className = "legend-item";
+          item.innerHTML = `<span class="legend-swatch" style="background:${b.color}"></span><span>${b.label}</span>`;
+          legend.appendChild(item);
+        });
+        mainCard.appendChild(legend);
+
+        const svgWrap = document.createElement("div");
+        svgWrap.className = "svg-wrap";
+        svgWrap.appendChild(buildMainComparisonSVG(items, scaleMode));
+        mainCard.appendChild(svgWrap);
+        resultsArea.appendChild(mainCard);
+
+        // 2. Per-occupation breakdown cards (Total / Male / Female stacked age composition)
+        const subGrid = document.createElement("section");
+        subGrid.className = "subcards-grid";
+
+        items.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "sub-card";
+          const titleZh = item.zh ? `（${item.zh}）` : "";
+          card.innerHTML = `
+            <h3>${escapeHtml(item.meaning)}${escapeHtml(titleZh)}</h3>
+            <div class="sub-card-sub">
+              代碼 <code>${escapeHtml(item.code)}</code> ｜ 總計 <strong>${item.total.toLocaleString()}</strong> 人 ｜ 平均年齡 <strong>${item.meanAge.toFixed(1)}</strong> 歲 ｜ 50 歲以上佔 <strong>${(item.oldShare * 100).toFixed(1)}%</strong>
+            </div>
+          `;
+          const wrap = document.createElement("div");
+          wrap.className = "svg-wrap";
+          wrap.appendChild(buildPerOccGenderSVG(item, scaleMode));
+          card.appendChild(wrap);
+          subGrid.appendChild(card);
+        });
+        resultsArea.appendChild(subGrid);
+
+        // 3. Summary table card
+        const tableCard = document.createElement("section");
+        tableCard.className = "chart-card";
+        tableCard.innerHTML = `
+          <div class="chart-card-header">
+            <div>
+              <h2 class="chart-card-title">各職業年齡組成詳細數據表</h2>
+              <div class="chart-card-sub">同時列出各年齡層人數與佔該職業總人數之百分比</div>
+            </div>
+          </div>
+        `;
+        const tWrap = document.createElement("div");
+        tWrap.style.overflowX = "auto";
+        tWrap.appendChild(buildSummaryTable(items));
+        tableCard.appendChild(tWrap);
+        resultsArea.appendChild(tableCard);
+      }
+
+      function buildMainComparisonSVG(items, scaleMode) {
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        const width = 980;
+        const leftPad = 300;
+        const rightPad = 115;
+        const topPad = 12;
+        const bottomPad = 32;
+        const rowH = 44;
+        const barH = 26;
+        const chartW = width - leftPad - rightPad;
+        const height = topPad + items.length * rowH + bottomPad;
+
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("class", "stacked-chart");
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+        const maxVal = scaleMode === "percent" ? 100 : Math.max(1, ...items.map((d) => d.total));
+
+        for (let t = 0; t <= 5; t++) {
+          const ratio = t / 5;
+          const x = leftPad + ratio * chartW;
+          const line = document.createElementNS(SVG_NS, "line");
+          line.setAttribute("x1", x);
+          line.setAttribute("x2", x);
+          line.setAttribute("y1", topPad);
+          line.setAttribute("y2", height - bottomPad);
+          line.setAttribute("stroke", t === 0 ? "#b8b1a3" : "#ece8df");
+          svg.appendChild(line);
+
+          const txt = document.createElementNS(SVG_NS, "text");
+          txt.setAttribute("x", x);
+          txt.setAttribute("y", height - 10);
+          txt.setAttribute("text-anchor", "middle");
+          txt.setAttribute("font-size", "11.5");
+          txt.setAttribute("fill", "#6c7370");
+          txt.textContent = scaleMode === "percent" ? Math.round(ratio * 100) + "%" : Math.round(ratio * maxVal).toLocaleString();
+          svg.appendChild(txt);
+        }
+
+        items.forEach((item, idx) => {
+          const y = topPad + idx * rowH;
+          const barY = y + (rowH - barH) / 2;
+
+          // Left label (two lines if ZH hint exists)
+          const label = document.createElementNS(SVG_NS, "text");
+          label.setAttribute("x", leftPad - 10);
+          label.setAttribute("y", item.zh ? barY + 11 : barY + barH * 0.68);
+          label.setAttribute("text-anchor", "end");
+          label.setAttribute("font-size", "12.5");
+          label.setAttribute("font-weight", "600");
+          label.setAttribute("fill", "#1f2421");
+          label.textContent = truncateText(item.meaning, 34);
+          svg.appendChild(label);
+
+          if (item.zh) {
+            const sub = document.createElementNS(SVG_NS, "text");
+            sub.setAttribute("x", leftPad - 10);
+            sub.setAttribute("y", barY + 24);
+            sub.setAttribute("text-anchor", "end");
+            sub.setAttribute("font-size", "11");
+            sub.setAttribute("fill", "#5d6460");
+            sub.textContent = `${item.zh} [${item.code}]`;
+            svg.appendChild(sub);
+          }
+
+          let curX = leftPad;
+          AGE_BANDS.forEach((band, bIdx) => {
+            const cnt = item.bands[bIdx];
+            if (cnt <= 0) return;
+            const segVal = scaleMode === "percent" ? (cnt / item.total) * 100 : cnt;
+            const segW = (segVal / maxVal) * chartW;
+
+            const rect = document.createElementNS(SVG_NS, "rect");
+            rect.setAttribute("class", "bar-seg");
+            rect.setAttribute("x", curX);
+            rect.setAttribute("y", barY);
+            rect.setAttribute("width", Math.max(0.8, segW));
+            rect.setAttribute("height", barH);
+            rect.setAttribute("fill", band.color);
+
+            const pct = ((cnt / item.total) * 100).toFixed(1);
+            rect.addEventListener("mousemove", (e) => {
+              showTooltip(
+                e,
+                `<strong>${escapeHtml(item.meaning)}</strong>${item.zh ? "（" + escapeHtml(item.zh) + "）" : ""}<br>` +
+                `年齡層：${band.label}<br>` +
+                `人數：<strong>${cnt.toLocaleString()}</strong> 人（佔該職業 <strong>${pct}%</strong>）<br>` +
+                `該職業總計：${item.total.toLocaleString()} 人 ｜ 平均年齡：${item.meanAge.toFixed(1)} 歲`
+              );
+            });
+            rect.addEventListener("mouseleave", hideTooltip);
+            svg.appendChild(rect);
+
+            // Inline % text if segment is wide enough
+            if (segW >= 34 && scaleMode === "percent") {
+              const inTxt = document.createElementNS(SVG_NS, "text");
+              inTxt.setAttribute("x", curX + segW / 2);
+              inTxt.setAttribute("y", barY + barH * 0.66);
+              inTxt.setAttribute("text-anchor", "middle");
+              inTxt.setAttribute("font-size", "10.5");
+              inTxt.setAttribute("font-weight", "600");
+              inTxt.setAttribute("fill", bIdx === 3 || bIdx === 0 ? "#1f2421" : "#ffffff");
+              inTxt.style.pointerEvents = "none";
+              inTxt.textContent = Math.round((cnt / item.total) * 100) + "%";
+              svg.appendChild(inTxt);
+            }
+
+            curX += segW;
+          });
+
+          const totalTxt = document.createElementNS(SVG_NS, "text");
+          totalTxt.setAttribute("x", (scaleMode === "percent" ? leftPad + chartW : curX) + 8);
+          totalTxt.setAttribute("y", barY + barH * 0.68);
+          totalTxt.setAttribute("font-size", "11.5");
+          totalTxt.setAttribute("fill", "#464d49");
+          totalTxt.textContent = `${item.total.toLocaleString()} 人 (均 ${item.meanAge.toFixed(1)}歲)`;
+          svg.appendChild(totalTxt);
+        });
+
+        return svg;
+      }
+
+      function buildPerOccGenderSVG(item, scaleMode) {
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        const rows = [
+          { label: "合計", total: item.total, bands: item.bands },
+          { label: "男性", total: item.maleTotal, bands: item.maleBands },
+          { label: "女性", total: item.femaleTotal, bands: item.femaleBands }
+        ].filter((r) => r.total > 0);
+
+        const width = 540;
+        const leftPad = 56;
+        const rightPad = 72;
+        const topPad = 6;
+        const bottomPad = 24;
+        const rowH = 34;
+        const barH = 20;
+        const chartW = width - leftPad - rightPad;
+        const height = topPad + rows.length * rowH + bottomPad;
+
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("class", "stacked-chart");
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+        const maxVal = scaleMode === "percent" ? 100 : Math.max(1, ...rows.map((r) => r.total));
+
+        for (let t = 0; t <= 4; t++) {
+          const ratio = t / 4;
+          const x = leftPad + ratio * chartW;
+          const line = document.createElementNS(SVG_NS, "line");
+          line.setAttribute("x1", x);
+          line.setAttribute("x2", x);
+          line.setAttribute("y1", topPad);
+          line.setAttribute("y2", height - bottomPad);
+          line.setAttribute("stroke", t === 0 ? "#b8b1a3" : "#ece8df");
+          svg.appendChild(line);
+
+          const txt = document.createElementNS(SVG_NS, "text");
+          txt.setAttribute("x", x);
+          txt.setAttribute("y", height - 6);
+          txt.setAttribute("text-anchor", "middle");
+          txt.setAttribute("font-size", "10");
+          txt.setAttribute("fill", "#6c7370");
+          txt.textContent = scaleMode === "percent" ? Math.round(ratio * 100) + "%" : Math.round(ratio * maxVal).toLocaleString();
+          svg.appendChild(txt);
+        }
+
+        rows.forEach((rObj, rIdx) => {
+          const y = topPad + rIdx * rowH;
+          const barY = y + (rowH - barH) / 2;
+
+          const lbl = document.createElementNS(SVG_NS, "text");
+          lbl.setAttribute("x", leftPad - 8);
+          lbl.setAttribute("y", barY + barH * 0.72);
+          lbl.setAttribute("text-anchor", "end");
+          lbl.setAttribute("font-size", "11.5");
+          lbl.setAttribute("font-weight", "600");
+          lbl.setAttribute("fill", "#222725");
+          lbl.textContent = rObj.label;
+          svg.appendChild(lbl);
+
+          let curX = leftPad;
+          AGE_BANDS.forEach((band, bIdx) => {
+            const cnt = rObj.bands[bIdx];
+            if (cnt <= 0) return;
+            const segVal = scaleMode === "percent" ? (cnt / rObj.total) * 100 : cnt;
+            const segW = (segVal / maxVal) * chartW;
+
+            const rect = document.createElementNS(SVG_NS, "rect");
+            rect.setAttribute("class", "bar-seg");
+            rect.setAttribute("x", curX);
+            rect.setAttribute("y", barY);
+            rect.setAttribute("width", Math.max(0.8, segW));
+            rect.setAttribute("height", barH);
+            rect.setAttribute("fill", band.color);
+
+            const pct = ((cnt / rObj.total) * 100).toFixed(1);
+            rect.addEventListener("mousemove", (e) => {
+              showTooltip(
+                e,
+                `<strong>${escapeHtml(item.meaning)} · ${rObj.label}</strong><br>` +
+                `年齡層：${band.label}<br>` +
+                `人數：<strong>${cnt.toLocaleString()}</strong> 人（佔${rObj.label} <strong>${pct}%</strong>）`
+              );
+            });
+            rect.addEventListener("mouseleave", hideTooltip);
+            svg.appendChild(rect);
+            curX += segW;
+          });
+
+          const totalTxt = document.createElementNS(SVG_NS, "text");
+          totalTxt.setAttribute("x", (scaleMode === "percent" ? leftPad + chartW : curX) + 6);
+          totalTxt.setAttribute("y", barY + barH * 0.72);
+          totalTxt.setAttribute("font-size", "10.5");
+          totalTxt.setAttribute("fill", "#464d49");
+          totalTxt.textContent = `${rObj.total.toLocaleString()} 人`;
+          svg.appendChild(totalTxt);
+        });
+
+        return svg;
+      }
+
+      function buildSummaryTable(items) {
+        const table = document.createElement("table");
+        table.className = "data-table";
+        let th = `<tr><th>職業名稱</th><th>代碼</th><th class="num">總人數</th><th class="num">平均年齡</th>`;
+        AGE_BANDS.forEach((b) => {
+          th += `<th class="num">${b.label}</th>`;
+        });
+        th += `</tr>`;
+
+        let tbody = "";
+        items.forEach((item) => {
+          const zh = item.zh ? `<br><span style="color:var(--text-muted);font-size:0.78rem">${escapeHtml(item.zh)}</span>` : "";
+          tbody += `<tr><td><strong>${escapeHtml(item.meaning)}</strong>${zh}</td><td><code>${escapeHtml(item.code)}</code></td><td class="num">${item.total.toLocaleString()}</td><td class="num">${item.meanAge.toFixed(1)}</td>`;
+          AGE_BANDS.forEach((b, idx) => {
+            const cnt = item.bands[idx];
+            const pct = ((cnt / item.total) * 100).toFixed(1);
+            tbody += `<td class="num">${cnt.toLocaleString()}<br><span style="color:var(--text-muted);font-size:0.75rem">(${pct}%)</span></td>`;
+          });
+          tbody += `</tr>`;
+        });
+
+        table.innerHTML = `<thead>${th}</thead><tbody>${tbody}</tbody>`;
+        return table;
+      }
+
+      function showTooltip(event, html) {
+        tooltip.innerHTML = html;
+        tooltip.style.display = "block";
+        const pad = 14;
+        let x = event.clientX + pad;
+        let y = event.clientY + pad;
+        const rect = tooltip.getBoundingClientRect();
+        if (x + rect.width > window.innerWidth - 10) x = event.clientX - rect.width - pad;
+        if (y + rect.height > window.innerHeight - 10) y = event.clientY - rect.height - pad;
+        tooltip.style.left = x + "px";
+        tooltip.style.top = y + "px";
+      }
+
+      function hideTooltip() {
+        tooltip.style.display = "none";
+      }
+
+      function truncateText(str, maxLen) {
+        if (!str) return "";
+        return str.length > maxLen ? str.slice(0, maxLen - 1) + "…" : str;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function wireDropZone(zone, input, handler) {
+        input.addEventListener("change", (e) => {
+          if (e.target.files && e.target.files[0]) handler(e.target.files[0]);
+        });
+        zone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          zone.classList.add("dragover");
+        });
+        zone.addEventListener("dragleave", () => {
+          zone.classList.remove("dragover");
+        });
+        zone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          zone.classList.remove("dragover");
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) handler(e.dataTransfer.files[0]);
+        });
+      }
+
+      wireDropZone(mainDropZone, mainFileInput, handleMainFile);
+      wireDropZone(cbDropZone, cbFileInput, handleCodebookFile);
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const key = btn.getAttribute("data-preset");
+          const available = new Set(state.occCatalog.map((x) => x.meaning));
+          const list = (PRESETS[key] || []).filter((m) => available.has(m));
+          state.selectedOccs = new Set(list);
+          renderOccPicker();
+          renderCharts();
+        });
+      });
+
+      occSearchInput.addEventListener("input", () => {
+        if (state.occCatalog.length > 0) renderOccPicker();
+      });
+
+      [occColSelect, onlyJapaneseChk, normalizeCodeChk].forEach((el) => {
+        el.addEventListener("change", () => {
+          if (!state.records || !state.codebook) return;
+          rebuildOccCatalog();
+          renderOccPicker();
+          renderCharts();
+        });
+      });
+
+      [scaleModeSelect, sortModeSelect, refYearInput].forEach((el) => {
+        el.addEventListener("change", () => {
+          if (state.records && state.codebook) renderCharts();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
